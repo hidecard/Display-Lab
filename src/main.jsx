@@ -319,11 +319,39 @@ function DisplayLab(){
   const [spanColError, setSpanColError] = useState('');
   const [spanRowError, setSpanRowError] = useState('');
 
+  // NEW: Border settings
+  const [borderWidth, setBorderWidth] = useState(1);
+  const [borderStyle, setBorderStyle] = useState('solid');
+  const [borderColor, setBorderColor] = useState('#e5e7eb');
+
+  // NEW: Position settings
+  const [positionMode, setPositionMode] = useState('static'); // static | relative | absolute | fixed | sticky
+  const [positionTop, setPositionTop] = useState(0);
+  const [positionRight, setPositionRight] = useState(0);
+  const [positionBottom, setPositionBottom] = useState(0);
+  const [positionLeft, setPositionLeft] = useState(0);
+  const [positionZIndex, setPositionZIndex] = useState(1);
+  const [positionIndices, setPositionIndices] = useState('');
+  const [positionError, setPositionError] = useState('');
+
+  // NEW: Animation settings
+  const [animationName, setAnimationName] = useState('none'); // none | fade-in | slide-up | pulse | spin | bounce
+  const [animationDuration, setAnimationDuration] = useState(1000); // ms
+  const [animationDelay, setAnimationDelay] = useState(0); // ms
+  const [animationTiming, setAnimationTiming] = useState('ease');
+  const [animationIteration, setAnimationIteration] = useState(1);
+  const [animationInfinite, setAnimationInfinite] = useState(false);
+  const [animationIndices, setAnimationIndices] = useState('');
+  const [animationError, setAnimationError] = useState('');
+
   const getState = () => ({
     display, items, gap, rowGap, colGap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex,
     gridCols, gridAutoRows, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, gridColMode, gridMinCol,
     spanColValue, spanRowValue, spanColIndices, spanRowIndices, usePerItemSpans, itemSpans,
-    boxMinW, boxMinH, borderRadius, shadow, showIndex, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle, viewport
+    boxMinW, boxMinH, borderRadius, shadow, showIndex, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle, viewport,
+    borderWidth, borderStyle, borderColor,
+    positionMode, positionTop, positionRight, positionBottom, positionLeft, positionZIndex, positionIndices,
+    animationName, animationDuration, animationDelay, animationTiming, animationIteration, animationInfinite, animationIndices
   });
 
   const applyState = (s) => {
@@ -338,6 +366,17 @@ function DisplayLab(){
     setItemSpans(s.itemSpans); setBoxMinW(s.boxMinW); setBoxMinH(s.boxMinH); setBorderRadius(s.borderRadius);
     setShadow(s.shadow); setShowIndex(s.showIndex); setBgMode(s.bgMode); setBgFixed(s.bgFixed);
     setBgGrad1(s.bgGrad1); setBgGrad2(s.bgGrad2); setBgAngle(s.bgAngle); setViewport(s.viewport);
+
+    setBorderWidth(s.borderWidth ?? 1); setBorderStyle(s.borderStyle ?? 'solid'); setBorderColor(s.borderColor ?? '#e5e7eb');
+
+    setPositionMode(s.positionMode ?? 'static'); setPositionTop(s.positionTop ?? 0); setPositionRight(s.positionRight ?? 0);
+    setPositionBottom(s.positionBottom ?? 0); setPositionLeft(s.positionLeft ?? 0); setPositionZIndex(s.positionZIndex ?? 1);
+    setPositionIndices(s.positionIndices ?? '');
+
+    setAnimationName(s.animationName ?? 'none'); setAnimationDuration(s.animationDuration ?? 1000);
+    setAnimationDelay(s.animationDelay ?? 0); setAnimationTiming(s.animationTiming ?? 'ease');
+    setAnimationIteration(s.animationIteration ?? 1); setAnimationInfinite(!!s.animationInfinite);
+    setAnimationIndices(s.animationIndices ?? '');
   };
 
   // Load from storage
@@ -398,7 +437,10 @@ function DisplayLab(){
       spanColValue: 2, spanRowValue: 2, spanColIndices: '', spanRowIndices: '', usePerItemSpans: false,
       itemSpans: [{ col: 1, row: 1 }, { col: 1, row: 1 }, { col: 1, row: 1 }],
       boxMinW: 80, boxMinH: 80, borderRadius: 12, shadow: false, showIndex: true,
-      bgMode: 'gradient', bgFixed: '#f3f4f6', bgGrad1: '#f9fafb', bgGrad2: '#f3f4f6', bgAngle: 180, viewport: 'auto'
+      bgMode: 'gradient', bgFixed: '#f3f4f6', bgGrad1: '#f9fafb', bgGrad2: '#f3f4f6', bgAngle: 180, viewport: 'auto',
+      borderWidth: 1, borderStyle: 'solid', borderColor: '#e5e7eb',
+      positionMode: 'static', positionTop: 0, positionRight: 0, positionBottom: 0, positionLeft: 0, positionZIndex: 1, positionIndices: '',
+      animationName: 'none', animationDuration: 1000, animationDelay: 0, animationTiming: 'ease', animationIteration: 1, animationInfinite: false, animationIndices: ''
     });
   };
 
@@ -451,6 +493,11 @@ function DisplayLab(){
     }
   }, [display]);
 
+  const positionTargets = useMemo(() => new Set(parseIndices(positionIndices, setPositionError)), [positionIndices, items]);
+  const animationTargets = useMemo(() => new Set(parseIndices(animationIndices, setAnimationError)), [animationIndices, items]);
+
+  const needRelativeContainer = useMemo(() => positionMode === 'absolute' && ((positionTargets.size > 0) || positionIndices.trim() === ''), [positionMode, positionTargets.size, positionIndices]);
+
   const containerStyle = useMemo(() => {
     const s = {
       display,
@@ -460,6 +507,9 @@ function DisplayLab(){
       background: '#ffffff',
       border: '1px solid #e5e7eb',
     };
+    if (needRelativeContainer) {
+      s.position = 'relative';
+    }
     if (display === 'flex') {
       Object.assign(s, {
         gap: `${gap}px`,
@@ -484,7 +534,7 @@ function DisplayLab(){
       });
     }
     return s;
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems]);
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, needRelativeContainer]);
 
   const viewportWidth = useMemo(() => {
     switch (viewport) {
@@ -495,17 +545,23 @@ function DisplayLab(){
     }
   }, [viewport]);
 
+  const animationString = useMemo(() => {
+    if (animationName === 'none') return '';
+    const iter = animationInfinite ? 'infinite' : Math.max(1, animationIteration);
+    return `${animationName} ${animationDuration}ms ${animationTiming} ${animationDelay}ms ${iter}`;
+  }, [animationName, animationDuration, animationTiming, animationDelay, animationIteration, animationInfinite]);
+
   const boxBaseStyle = useMemo(() => ({
     minWidth: `${boxMinW}px`,
     minHeight: `${boxMinH}px`,
     borderRadius: `${borderRadius}px`,
-    border: '1px solid #e5e7eb',
+    border: `${borderWidth}px ${borderStyle} ${borderColor}`,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '0.875rem',
     boxShadow: shadow ? '0 8px 24px rgba(2,6,23,0.08), 0 2px 6px rgba(2,6,23,0.06)' : 'none',
-  }), [boxMinW, boxMinH, borderRadius, shadow]);
+  }), [boxMinW, boxMinH, borderRadius, shadow, borderWidth, borderStyle, borderColor]);
 
   const htmlCode = useMemo(() => {
     const boxes = Array.from({ length: items }).map((_, i) => {
@@ -544,36 +600,89 @@ function DisplayLab(){
     } else {
       lines.push(`  display: ${display};`);
     }
+    if (needRelativeContainer) {
+      lines.push(`  position: relative;`);
+    }
     lines.push(`}`);
+
     const backgroundCSS = bgMode === 'fixed' ? `  background: ${bgFixed};` : (bgMode === 'gradient' ? `  background: linear-gradient(${bgAngle}deg, ${bgGrad1}, ${bgGrad2});` : `  background: var(--box-bg, ${bgFixed});`);
+
     const boxCss = [
       `.box {`,
       `  min-width: ${boxMinW}px;`,
       `  min-height: ${boxMinH}px;`,
       `  border-radius: ${borderRadius}px;`,
-      `  border: 1px solid #e5e7eb;`,
+      `  border: ${borderWidth}px ${borderStyle} ${borderColor};`,
       `  display: flex;`,
       `  align-items: center;`,
       `  justify-content: center;`,
       backgroundCSS,
       shadow ? `  box-shadow: 0 8px 24px rgba(2,6,23,0.08), 0 2px 6px rgba(2,6,23,0.06);` : '',
-      `}`
     ].filter(Boolean);
-    const spanCss = [];
-    if (display === 'grid') {
-      if (usePerItemSpans) {
-        itemSpans.forEach((sp, i) => {
-          const idx = i + 1;
-          if (sp.col > 1) spanCss.push(`.playground > .box:nth-child(${idx}) { grid-column: span ${sp.col}; }`);
-          if (sp.row > 1) spanCss.push(`.playground > .box:nth-child(${idx}) { grid-row: span ${sp.row}; }`);
-        });
+
+    const perItemCss = [];
+
+    // Position CSS
+    const addPositionRules = (prefix) => {
+      const props = [];
+      props.push(`position: ${positionMode};`);
+      if (positionTop) props.push(`top: ${positionTop}px;`);
+      if (positionRight) props.push(`right: ${positionRight}px;`);
+      if (positionBottom) props.push(`bottom: ${positionBottom}px;`);
+      if (positionLeft) props.push(`left: ${positionLeft}px;`);
+      if (positionZIndex !== undefined && positionZIndex !== null) props.push(`z-index: ${positionZIndex};`);
+      return [`${prefix} {`, ...props.map(p => `  ${p}`), `}`];
+    };
+
+    if (positionMode !== 'static') {
+      const posTargets = parseIndices(positionIndices, setPositionError);
+      if (posTargets.length === 0) {
+        boxCss.push(...addPositionRules('.box'));
       } else {
-        parseIndices(spanColIndices, setSpanColError).forEach(n => spanCss.push(`.playground > .box:nth-child(${n}) { grid-column: span ${spanColValue}; }`));
-        parseIndices(spanRowIndices, setSpanRowError).forEach(n => spanCss.push(`.playground > .box:nth-child(${n}) { grid-row: span ${spanRowValue}; }`));
+        posTargets.forEach(n => perItemCss.push(...addPositionRules(`.playground > .box:nth-child(${n})`)));
       }
     }
-    return [...lines, '', ...boxCss, ...(spanCss.length ? ['', ...spanCss] : [])].join('\n');
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, boxMinW, boxMinH, borderRadius, shadow, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle, usePerItemSpans, itemSpans, spanColIndices, spanRowIndices, spanColValue, spanRowValue]);
+
+    // Animation keyframes
+    const keyframes = [];
+    const ensureKeyframes = (name) => {
+      if (name === 'fade-in') {
+        keyframes.push(`@keyframes fade-in { 0% { opacity: 0; } 100% { opacity: 1; } }`);
+      } else if (name === 'slide-up') {
+        keyframes.push(`@keyframes slide-up { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }`);
+      } else if (name === 'pulse') {
+        keyframes.push(`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }`);
+      } else if (name === 'spin') {
+        keyframes.push(`@keyframes spin { to { transform: rotate(360deg); } }`);
+      } else if (name === 'bounce') {
+        keyframes.push(`@keyframes bounce { 0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8,0,1,1); } 50% { transform: translateY(0); animation-timing-function: cubic-bezier(0,0,0.2,1); } }`);
+      }
+    };
+
+    const addAnimationRules = (prefix) => {
+      const iter = animationInfinite ? 'infinite' : Math.max(1, animationIteration);
+      return [`${prefix} {`, `  animation: ${animationName} ${animationDuration}ms ${animationTiming} ${animationDelay}ms ${iter};`, `}`];
+    };
+
+    if (animationName !== 'none') {
+      ensureKeyframes(animationName);
+      const animTargets = parseIndices(animationIndices, setAnimationError);
+      if (animTargets.length === 0) {
+        boxCss.push(...addAnimationRules('.box'));
+      } else {
+        animTargets.forEach(n => perItemCss.push(...addAnimationRules(`.playground > .box:nth-child(${n})`)));
+      }
+    }
+
+    const cssParts = [
+      ...keyframes,
+      ...lines,
+      boxCss.length ? [...boxCss, `}`] : [],
+      perItemCss.length ? ['', ...perItemCss] : []
+    ].filter(Boolean).join('\n');
+
+    return cssParts;
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, needRelativeContainer, boxMinW, boxMinH, borderRadius, shadow, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle, borderWidth, borderStyle, borderColor, positionMode, positionTop, positionRight, positionBottom, positionLeft, positionZIndex, positionIndices, animationName, animationDuration, animationDelay, animationTiming, animationIteration, animationInfinite, animationIndices]);
 
   const tailwindHtml = useMemo(() => {
     const container = [];
@@ -603,8 +712,17 @@ function DisplayLab(){
     } else {
       container.push(`[display:${display}]`);
     }
-    const box = [`min-w-[${boxMinW}px]`, `min-h-[${boxMinH}px]`, `rounded-[${borderRadius}px]`, 'border', 'border-gray-200', 'flex', 'items-center', 'justify-center'];
+    if (needRelativeContainer) container.push('relative');
+
+    const borderStyleClass = borderStyle === 'solid' ? 'border-solid' : borderStyle === 'dashed' ? 'border-dashed' : borderStyle === 'dotted' ? 'border-dotted' : 'border-double';
+
+    const box = [
+      `min-w-[${boxMinW}px]`, `min-h-[${boxMinH}px]`, `rounded-[${borderRadius}px]`,
+      `border-[${borderWidth}px]`, borderStyleClass, `border-[${borderColor}]`,
+      'flex', 'items-center', 'justify-center'
+    ];
     if (shadow) box.push('shadow');
+
     const boxes = Array.from({ length: items }).map((_, i) => {
       const idx = i + 1;
       const extra = [];
@@ -614,14 +732,40 @@ function DisplayLab(){
           if (sp.col > 1) extra.push(`[grid-column:span_${sp.col}]`);
           if (sp.row > 1) extra.push(`[grid-row:span_${sp.row}]`);
         } else {
-          if (parseIndices(spanColIndices, setSpanColError).includes(idx)) extra.push(`[grid-column:span_${spanColValue}]`);
-          if (parseIndices(spanRowIndices, setSpanRowError).includes(idx)) extra.push(`[grid-row:span_${spanRowValue}]`);
+          const colSet = new Set(parseIndices(spanColIndices, setSpanColError));
+          const rowSet = new Set(parseIndices(spanRowIndices, setSpanRowError));
+          if (colSet.has(idx)) extra.push(`[grid-column:span_${spanColValue}]`);
+          if (rowSet.has(idx)) extra.push(`[grid-row:span_${spanRowValue}]`);
         }
       }
+      // Position classes
+      const appliesPosition = positionMode !== 'static' && (positionTargets.size === 0 || positionTargets.has(idx));
+      if (appliesPosition) {
+        if (positionMode === 'relative' || positionMode === 'absolute' || positionMode === 'fixed' || positionMode === 'sticky') {
+          extra.push(positionMode);
+        }
+        if (positionTop) extra.push(`top-[${positionTop}px]`);
+        if (positionRight) extra.push(`right-[${positionRight}px]`);
+        if (positionBottom) extra.push(`bottom-[${positionBottom}px]`);
+        if (positionLeft) extra.push(`left-[${positionLeft}px]`);
+        if (positionZIndex) extra.push(`z-[${positionZIndex}]`);
+      }
+      // Animation classes
+      const appliesAnimation = animationName !== 'none' && (animationTargets.size === 0 || animationTargets.has(idx));
+      if (appliesAnimation) {
+        if (animationName === 'spin') extra.push('animate-spin');
+        else if (animationName === 'pulse') extra.push('animate-pulse');
+        else if (animationName === 'bounce') extra.push('animate-bounce');
+        else {
+          const iter = animationInfinite ? 'infinite' : Math.max(1, animationIteration);
+          extra.push(`[animation:${animationName}_${animationDuration}ms_${animationTiming}_${animationDelay}ms_${iter}]`);
+        }
+      }
+
       return `  <div class="box ${box.concat(extra).join(' ')}" style="background:${backgroundForIndex(i)}">${showIndex ? `Box ${idx}` : ''}</div>`;
     }).join('\n');
     return `<div class="playground ${container.join(' ')}">\n${boxes}\n</div>`;
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, alignContentFlex, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, items, boxMinW, boxMinH, borderRadius, shadow, showIndex, spanColIndices, spanRowIndices, spanColValue, spanRowValue, usePerItemSpans, itemSpans, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle]);
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignContentFlex, alignItems, gridCols, gridColMode, gridMinCol, gridAutoRows, rowGap, colGap, alignContentGrid, justifyContentGrid, gridAlignItems, gridJustifyItems, items, boxMinW, boxMinH, borderRadius, shadow, showIndex, spanColIndices, spanRowIndices, spanColValue, spanRowValue, usePerItemSpans, itemSpans, bgMode, bgFixed, bgGrad1, bgGrad2, bgAngle, borderWidth, borderStyle, borderColor, positionMode, positionTargets, positionTop, positionRight, positionBottom, positionLeft, positionZIndex, needRelativeContainer, animationName, animationTargets, animationDuration, animationTiming, animationDelay, animationIteration, animationInfinite]);
 
   const exportToCodePen = () => {
     const data = { title: 'Display‑Lab', html: htmlCode, css: cssCode, editors: '110', layout: 'left' };
@@ -834,6 +978,22 @@ function DisplayLab(){
                           if (spanRowSet.has(idx)) style.gridRow = `span ${spanRowValue}`;
                         }
                       }
+                      // Position inline style for preview
+                      const applyPos = positionMode !== 'static' && (positionTargets.size === 0 || positionTargets.has(idx));
+                      if (applyPos) {
+                        style.position = positionMode;
+                        if (positionTop) style.top = `${positionTop}px`;
+                        if (positionRight) style.right = `${positionRight}px`;
+                        if (positionBottom) style.bottom = `${positionBottom}px`;
+                        if (positionLeft) style.left = `${positionLeft}px`;
+                        style.zIndex = positionZIndex;
+                      }
+                      // Animation inline style for preview
+                      const applyAnim = animationName !== 'none' && (animationTargets.size === 0 || animationTargets.has(idx));
+                      if (applyAnim) {
+                        style.animation = animationString;
+                      }
+
                       return (
                         <div 
                           key={i} 
@@ -860,17 +1020,7 @@ function DisplayLab(){
                 </div>
               </div>
               
-              {/* <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
-                <div className="flex items-start gap-3">
-                  <div className="w-1 h-1 rounded-full bg-blue-500 mt-2 flex-shrink-0"></div>
-                  <div className="text-sm text-slate-700">
-                    <span className="font-semibold text-slate-800">Pro Tip:</span> 
-                    <span>Use the settings panel to experiment with different CSS properties. All changes are applied instantly to help you understand layout behavior.</span>
-                  </div>
-                </div>
-              </div> */}
             </div>
-          </div>
           </Section>
           
           <Section title="Generated Code" icon={Code2Icon} className="bg-gradient-to-b from-white to-slate-50">
@@ -1095,6 +1245,8 @@ function DisplayLab(){
                       ['grid', 'Grid'],
                       ['spans', 'Grid Spans'],
                       ['box', 'Styling'],
+                      ['position', 'Position'],
+                      ['animation', 'Animation'],
                       ['responsive', 'Responsive'],
                       ['tips', 'Tips'],
                     ].map(([key, label]) => (
@@ -1224,6 +1376,58 @@ function DisplayLab(){
                             <label className="flex items-center gap-3 text-sm"><span className="w-40 text-gray-600">Start color</span><input type="color" value={bgGrad1} onChange={(e) => setBgGrad1(e.target.value)} className="w-10 h-8 p-0 border rounded focus:border-gray-900 focus:ring-1 focus:ring-gray-900"/></label>
                             <label className="flex items-center gap-3 text-sm"><span className="w-40 text-gray-600">End color</span><input type="color" value={bgGrad2} onChange={(e) => setBgGrad2(e.target.value)} className="w-10 h-8 p-0 border rounded focus:border-gray-900 focus:ring-1 focus:ring-gray-900"/></label>
                             <Slider id="bg-angle-slider" label="Angle" value={bgAngle} min={0} max={360} step={5} onChange={setBgAngle} suffix="°"/>
+                          </>
+                        )}
+                        <div className="grid md:grid-cols-3 gap-3">
+                          <NumberField id="border-width" label="Border width" value={borderWidth} onChange={setBorderWidth} min={0} max={16} step={1} suffix="px" />
+                          <Select id="border-style" label="Border style" value={borderStyle} onChange={setBorderStyle} options={[{label:'solid', value:'solid'},{label:'dashed', value:'dashed'},{label:'dotted', value:'dotted'},{label:'double', value:'double'}]} />
+                          <div className="space-y-2">
+                            <label className="text-sm font-semibold text-slate-800">Border color</label>
+                            <input type="color" value={borderColor} onChange={(e)=>setBorderColor(e.target.value)} className="w-full h-10 p-0 border rounded focus:border-gray-900 focus:ring-1 focus:ring-gray-900" />
+                          </div>
+                        </div>
+                      </div>
+                    </Section>
+                  )}
+
+                  {tab === 'position' && (
+                    <Section title="Positioning">
+                      <div className="space-y-3">
+                        <Select id="position-mode" label="position" value={positionMode} onChange={setPositionMode} options={[{label:'static', value:'static'},{label:'relative', value:'relative'},{label:'absolute', value:'absolute'},{label:'fixed', value:'fixed'},{label:'sticky', value:'sticky'}]} />
+                        {positionMode !== 'static' && (
+                          <>
+                            <div className="grid md:grid-cols-5 gap-3">
+                              <NumberField id="pos-top" label="top" value={positionTop} onChange={setPositionTop} min={-200} max={200} step={1} suffix="px" />
+                              <NumberField id="pos-right" label="right" value={positionRight} onChange={setPositionRight} min={-200} max={200} step={1} suffix="px" />
+                              <NumberField id="pos-bottom" label="bottom" value={positionBottom} onChange={setPositionBottom} min={-200} max={200} step={1} suffix="px" />
+                              <NumberField id="pos-left" label="left" value={positionLeft} onChange={setPositionLeft} min={-200} max={200} step={1} suffix="px" />
+                              <NumberField id="pos-z" label="z-index" value={positionZIndex} onChange={setPositionZIndex} min={-10} max={9999} step={1} />
+                            </div>
+                            <label className="flex items-center gap-3 text-sm"><span className="w-40 text-gray-600">Indices (blank = all)</span><input type="text" value={positionIndices} onChange={(e)=>{ setPositionIndices(e.target.value); parseIndices(e.target.value, setPositionError); }} className="border rounded-lg px-2 py-1 w-full focus:border-gray-900 focus:ring-1 focus:ring-gray-900"/></label>
+                            {positionError && <p className="text-red-600 text-xs ml-44">{positionError}</p>}
+                          </>
+                        )}
+                      </div>
+                    </Section>
+                  )}
+
+                  {tab === 'animation' && (
+                    <Section title="Animation">
+                      <div className="space-y-3">
+                        <Select id="anim-name" label="animation-name" value={animationName} onChange={setAnimationName} options={[{label:'none', value:'none'},{label:'fade-in', value:'fade-in'},{label:'slide-up', value:'slide-up'},{label:'pulse', value:'pulse'},{label:'spin', value:'spin'},{label:'bounce', value:'bounce'}]} />
+                        {animationName !== 'none' && (
+                          <>
+                            <div className="grid md:grid-cols-5 gap-3">
+                              <NumberField id="anim-duration" label="duration" value={animationDuration} onChange={setAnimationDuration} min={50} max={10000} step={50} suffix="ms" />
+                              <NumberField id="anim-delay" label="delay" value={animationDelay} onChange={setAnimationDelay} min={0} max={5000} step={50} suffix="ms" />
+                              <Select id="anim-timing" label="timing-function" value={animationTiming} onChange={setAnimationTiming} options={[{label:'ease', value:'ease'},{label:'linear', value:'linear'},{label:'ease-in', value:'ease-in'},{label:'ease-out', value:'ease-out'},{label:'ease-in-out', value:'ease-in-out'}]} />
+                              <NumberField id="anim-iter" label="iterations" value={animationIteration} onChange={setAnimationIteration} min={1} max={50} step={1} />
+                              <div className="flex items-end">
+                                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={animationInfinite} onChange={(e)=>setAnimationInfinite(e.target.checked)} />infinite</label>
+                              </div>
+                            </div>
+                            <label className="flex items-center gap-3 text-sm"><span className="w-40 text-gray-600">Indices (blank = all)</span><input type="text" value={animationIndices} onChange={(e)=>{ setAnimationIndices(e.target.value); parseIndices(e.target.value, setAnimationError); }} className="border rounded-lg px-2 py-1 w-full focus:border-gray-900 focus:ring-1 focus:ring-gray-900"/></label>
+                            {animationError && <p className="text-red-600 text-xs ml-44">{animationError}</p>}
                           </>
                         )}
                       </div>
