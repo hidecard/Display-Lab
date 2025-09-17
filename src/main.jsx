@@ -1019,7 +1019,8 @@ function DisplayLab(){
                   </div>
                 </div>
               </div>
-              
+            </div>
+
             </div>
           </Section>
           
