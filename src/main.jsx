@@ -130,6 +130,10 @@ function App() {
   const [outlineColor, setOutlineColor] = useState('#94a3b8');
   const [outlineOffset, setOutlineOffset] = useState(0);
 
+  // Beginner UX & responsive controls
+  const [beginner, setBeginner] = useState(true);
+  const [showControls, setShowControls] = useState(true);
+
   // Persist
   const stateSetters = {
     display: setDisplay, items: setItems,
@@ -408,7 +412,12 @@ function App() {
                 <div className="text-secondary small">Interactive CSS Playground</div>
               </div>
             </div>
-            <div className="d-flex gap-2">
+            <div className="d-flex flex-wrap gap-2 align-items-center">
+              <button type="button" className="btn btn-outline-secondary d-xl-none" onClick={() => setShowControls(v => !v)}>{showControls ? 'Hide Controls' : 'Show Controls'}</button>
+              <div className="btn-group" role="group" aria-label="Mode">
+                <button type="button" className={`btn btn-sm ${beginner ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setBeginner(true)}>Beginner</button>
+                <button type="button" className={`btn btn-sm ${!beginner ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setBeginner(false)}>Advanced</button>
+              </div>
               <button className="btn btn-primary" onClick={() => { const data = { title: 'Css‑Labs', html: htmlCode, css: cssCode, editors: '110', layout: 'left' }; const f = document.createElement('form'); f.method = 'POST'; f.action = 'https://codepen.io/pen/define'; f.target = '_blank'; const i = document.createElement('input'); i.type = 'hidden'; i.name = 'data'; i.value = JSON.stringify(data); f.appendChild(i); document.body.appendChild(f); f.submit(); document.body.removeChild(f); }}>Export to CodePen</button>
             </div>
           </div>
@@ -425,6 +434,11 @@ function App() {
                   ))}
                 </div>
               </div>
+              {beginner && (
+                <div className="alert alert-info small mb-3" role="note">
+                  စတင်လေ့လာသူအတွက် အကြံပြုချက် — Items, Display ကို ပြောင်းကြည့်ပြီး Grid အတွက် Columns/Row height ကို စမ်းပါ။ Box ထဲက Border radius ကို လှည့်ကြည့်ပြီး ပုံစံကို နားလည်ပါ။
+                </div>
+              )}
               <div style={containerStyle}>
                 {Array.from({ length: items }).map((_, i) => {
                   const idx = i + 1;
@@ -475,7 +489,7 @@ function App() {
             </Section>
           </div>
 
-          <div className="col-xl-4">
+          <div className={`col-xl-4 ${showControls ? '' : 'd-none d-xl-block'}`}>
             <Section title="Quick Controls">
               <div className="row g-2">
                 <div className="col-12">
@@ -495,11 +509,14 @@ function App() {
                 <div className="col-6"><Labeled label="Box min-width (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinW} onChange={(e)=>setBoxMinW(parseInt(e.target.value||80))} /></Labeled></div>
                 <div className="col-6"><Labeled label="Box min-height (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinH} onChange={(e)=>setBoxMinH(parseInt(e.target.value||80))} /></Labeled></div>
 
-                <div className="col-12"><Labeled label="Border radius (px)"><input type="range" className="form-range" min={0} max={32} value={borderRadius} onChange={(e)=>setBorderRadius(parseInt(e.target.value))} /></Labeled></div>
+                <div className="col-12"><Labeled label="Border radius (px)" hint="Box အနားထောင့်ကို ပြောင်းရန်"><input type="range" className="form-range" min={0} max={32} value={borderRadius} onChange={(e)=>setBorderRadius(parseInt(e.target.value))} /></Labeled></div>
+                <div className="col-12"><Labeled label="Show box index"><div className="form-check form-switch"><input className="form-check-input" type="checkbox" checked={showIndex} onChange={(e)=>setShowIndex(e.target.checked)} /></div></Labeled></div>
                 <div className="col-4"><Labeled label="Border width (px)"><input type="number" className="form-control" min={0} max={16} value={borderWidth} onChange={(e)=>setBorderWidth(parseInt(e.target.value||0))} /></Labeled></div>
                 <div className="col-4"><Labeled label="Border style"><select className="form-select" value={borderStyle} onChange={(e)=>setBorderStyle(e.target.value)}><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select></Labeled></div>
                 <div className="col-4"><Labeled label="Border color"><input type="color" className="form-control form-control-color" value={borderColor} onChange={(e)=>setBorderColor(e.target.value)} /></Labeled></div>
 
+                {!beginner && (
+                  <>
                 <div className="col-12"><hr className="my-2" /></div>
                 <div className="col-12"><h6 className="fw-bold small text-secondary">Position</h6></div>
                 <div className="col-6"><Labeled label="position"><select className="form-select" value={positionMode} onChange={(e)=>setPositionMode(e.target.value)}><option>static</option><option>relative</option><option>absolute</option><option>fixed</option><option>sticky</option></select></Labeled></div>
@@ -570,6 +587,8 @@ function App() {
                 <div className="col-3"><Labeled label="style"><select className="form-select" value={outlineStyle} onChange={(e)=>setOutlineStyle(e.target.value)}><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select></Labeled></div>
                 <div className="col-3"><Labeled label="color"><input type="color" className="form-control form-control-color" value={outlineColor} onChange={(e)=>setOutlineColor(e.target.value)} /></Labeled></div>
                 <div className="col-3"><Labeled label="offset (px)"><input type="number" className="form-control" min={0} max={20} value={outlineOffset} onChange={(e)=>setOutlineOffset(parseInt(e.target.value||0))} /></Labeled></div>
+                  </>
+                )}
               </div>
             </Section>
           </div>
