@@ -237,6 +237,25 @@ function App() {
     setOutlineWidth(0); setOutlineStyle('solid'); setOutlineColor('#94a3b8'); setOutlineOffset(0);
   };
 
+  const applyPreset = (name) => {
+    switch (name) {
+      case 'flex-basic':
+        setDisplay('flex'); setItems(5); setGap(12); setFlexDirection('row'); setFlexWrap('nowrap'); setJustifyContent('flex-start'); setAlignItems('center'); break;
+      case 'flex-wrap':
+        setDisplay('flex'); setItems(12); setGap(8); setFlexDirection('row'); setFlexWrap('wrap'); setJustifyContent('flex-start'); setAlignItems('stretch'); break;
+      case 'grid-3x3':
+        setDisplay('grid'); setItems(9); setGridCols(3); setGridAutoRows(120); setRowGap(12); setColGap(12); break;
+      case 'center-all':
+        setDisplay('flex'); setItems(4); setGap(12); setFlexDirection('row'); setFlexWrap('nowrap'); setJustifyContent('center'); setAlignItems('center'); break;
+      case 'absolute-1':
+        setPositionMode('absolute'); setPositionIndices('1'); setTop(16); setLeft(16); setZIndex(10); break;
+      case 'fade-in':
+        setAnimName('fade-in'); setAnimDuration(800); setAnimDelay(0); setAnimTiming('ease'); setAnimInfinite(false); setAnimationIndices(''); break;
+      default:
+        break;
+    }
+  };
+
   const htmlCode = useMemo(() => {
     const boxes = Array.from({ length: items }).map((_, i) => `  <div class="box">${showIndex ? `Box ${i + 1}` : ''}</div>`).join('\n');
     return `<div class="playground">\n${boxes}\n</div>`;
