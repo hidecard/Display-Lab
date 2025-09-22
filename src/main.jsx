@@ -550,10 +550,10 @@ function App() {
                 </div>
                 {display === 'grid' ? (
                   <>
-                    <div className="col-6"><Labeled label="Columns"><input type="number" className="form-control" min={1} max={12} value={gridCols} onChange={(e)=>setGridCols(parseInt(e.target.value||1))} /></Labeled></div>
-                    <div className="col-6"><Labeled label="Row height (px)"><input type="number" className="form-control" min={40} max={300} step={10} value={gridAutoRows} onChange={(e)=>setGridAutoRows(parseInt(e.target.value||120))} /></Labeled></div>
-                    <div className="col-6"><Labeled label="Row gap (px)"><input type="number" className="form-control" min={0} max={64} step={2} value={rowGap} onChange={(e)=>setRowGap(parseInt(e.target.value||0))} /></Labeled></div>
-                    <div className="col-6"><Labeled label="Column gap (px)"><input type="number" className="form-control" min={0} max={64} step={2} value={colGap} onChange={(e)=>setColGap(parseInt(e.target.value||0))} /></Labeled></div>
+                    <div className="col-6"><Labeled label="Columns" hint="Number of grid tracks"><input type="number" className="form-control" min={1} max={12} value={gridCols} onChange={(e)=>setGridCols(parseInt(e.target.value||1))} /></Labeled></div>
+                    <div className="col-6"><Labeled label="Row height (px)" hint="Implicit row size"><input type="number" className="form-control" min={40} max={300} step={10} value={gridAutoRows} onChange={(e)=>setGridAutoRows(parseInt(e.target.value||120))} /></Labeled></div>
+                    <div className="col-6"><Labeled label="Row gap (px)" hint="Space between rows"><input type="number" className="form-control" min={0} max={64} step={2} value={rowGap} onChange={(e)=>setRowGap(parseInt(e.target.value||0))} /></Labeled></div>
+                    <div className="col-6"><Labeled label="Column gap (px)" hint="Space between columns"><input type="number" className="form-control" min={0} max={64} step={2} value={colGap} onChange={(e)=>setColGap(parseInt(e.target.value||0))} /></Labeled></div>
                   </>
                 ) : (
                   <div className="col-12"><Labeled label="Gap (px)"><input type="number" className="form-control" min={0} max={64} step={2} value={gap} onChange={(e)=>setGap(parseInt(e.target.value||0))} /></Labeled></div>
