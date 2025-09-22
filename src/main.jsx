@@ -535,6 +535,19 @@ function App() {
                 <div className="col-12">
                   <Labeled label="Items"><input type="range" className="form-range" min={1} max={24} value={items} onChange={(e)=>setItems(parseInt(e.target.value))} /></Labeled>
                 </div>
+                {/* Presets */}
+                <div className="col-12">
+                  <Labeled label="Presets" hint="One-click examples to explore behaviors">
+                    <div className="d-flex flex-wrap gap-2">
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('flex-basic')}>Flex basic</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('flex-wrap')}>Flex wrap</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('grid-3x3')}>Grid 3×3</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('center-all')}>Center</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('absolute-1')}>Absolute #1</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => applyPreset('fade-in')}>Fade-in</button>
+                    </div>
+                  </Labeled>
+                </div>
                 {display === 'grid' ? (
                   <>
                     <div className="col-6"><Labeled label="Columns"><input type="number" className="form-control" min={1} max={12} value={gridCols} onChange={(e)=>setGridCols(parseInt(e.target.value||1))} /></Labeled></div>
