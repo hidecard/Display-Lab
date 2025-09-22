@@ -556,7 +556,7 @@ function App() {
                     <div className="col-6"><Labeled label="Column gap (px)" hint="Space between columns"><input type="number" className="form-control" min={0} max={64} step={2} value={colGap} onChange={(e)=>setColGap(parseInt(e.target.value||0))} /></Labeled></div>
                   </>
                 ) : (
-                  <div className="col-12"><Labeled label="Gap (px)"><input type="number" className="form-control" min={0} max={64} step={2} value={gap} onChange={(e)=>setGap(parseInt(e.target.value||0))} /></Labeled></div>
+                  <div className="col-12"><Labeled label="Gap (px)" hint="Space between items"><input type="number" className="form-control" min={0} max={64} step={2} value={gap} onChange={(e)=>setGap(parseInt(e.target.value||0))} /></Labeled></div>
                 )}
 
                 <div className="col-6"><Labeled label="Box min-width (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinW} onChange={(e)=>setBoxMinW(parseInt(e.target.value||80))} /></Labeled></div>
