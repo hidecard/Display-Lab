@@ -1,8 +1,8 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-const STORAGE_KEY = 'display-lab-config-v2';
+const STORAGE_KEY = 'display-lab-config-v3';
 
 const Icon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props} />
@@ -24,10 +24,11 @@ const Section = ({ title, children }) => (
   </div>
 );
 
-const Labeled = ({ label, children }) => (
+const Labeled = ({ label, children, hint }) => (
   <div className="mb-3">
     <label className="form-label fw-semibold small text-secondary d-block">{label}</label>
     {children}
+    {hint ? <div className="form-text">{hint}</div> : null}
   </div>
 );
 
@@ -76,64 +77,139 @@ function App() {
   const [animInfinite, setAnimInfinite] = useState(false);
   const [animationIndices, setAnimationIndices] = useState('');
 
-  // Persist
-  useEffect(() => {
-    try {
-      const str = localStorage.getItem(STORAGE_KEY);
-      if (str) {
-        const s = JSON.parse(str);
-        Object.entries(s).forEach(([k, v]) => {
-          if (k in stateSetters) stateSetters[k](v);
-        });
-      }
-    } catch {}
-  }, []);
-  useEffect(() => {
-    const s = getState();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
-  });
+  // Transform
+  const [rotate, setRotate] = useState(0);
+  const [scaleX, setScaleX] = useState(1);
+  const [scaleY, setScaleY] = useState(1);
+  const [translateX, setTranslateX] = useState(0);
+  const [translateY, setTranslateY] = useState(0);
+  const [skewX, setSkewX] = useState(0);
+  const [skewY, setSkewY] = useState(0);
+  const [transformOrigin, setTransformOrigin] = useState('center');
+  const [transformIndices, setTransformIndices] = useState('');
 
+  // Transition
+  const [transitionProp, setTransitionProp] = useState('transform');
+  const [transitionDuration, setTransitionDuration] = useState(300);
+  const [transitionTiming, setTransitionTiming] = useState('ease');
+  const [transitionDelay, setTransitionDelay] = useState(0);
+
+  // Filter & opacity
+  const [blur, setBlur] = useState(0);
+  const [brightness, setBrightness] = useState(100);
+  const [contrast, setContrast] = useState(100);
+  const [grayscale, setGrayscale] = useState(0);
+  const [hueRotate, setHueRotate] = useState(0);
+  const [invert, setInvert] = useState(0);
+  const [saturate, setSaturate] = useState(100);
+  const [sepia, setSepia] = useState(0);
+  const [opacity, setOpacity] = useState(100);
+  const [filterIndices, setFilterIndices] = useState('');
+
+  // Overflow & cursor
+  const [containerOverflow, setContainerOverflow] = useState('visible');
+  const [boxOverflow, setBoxOverflow] = useState('visible');
+  const [cursor, setCursor] = useState('default');
+
+  // Typography
+  const [fontSize, setFontSize] = useState(14);
+  const [fontWeight, setFontWeight] = useState(600);
+  const [textColor, setTextColor] = useState('#334155');
+  const [textAlign, setTextAlign] = useState('center');
+
+  // Flex/Grid item
+  const [flexGrow, setFlexGrow] = useState(0);
+  const [flexShrink, setFlexShrink] = useState(1);
+  const [flexBasis, setFlexBasis] = useState(0);
+  const [alignSelf, setAlignSelf] = useState('auto');
+  const [placeSelf, setPlaceSelf] = useState('auto');
+
+  // Outline
+  const [outlineWidth, setOutlineWidth] = useState(0);
+  const [outlineStyle, setOutlineStyle] = useState('solid');
+  const [outlineColor, setOutlineColor] = useState('#94a3b8');
+  const [outlineOffset, setOutlineOffset] = useState(0);
+
+  // Persist
   const stateSetters = {
-    display: setDisplay, items: setItems, gap: setGap, flexDirection: setFlexDirection, flexWrap: setFlexWrap,
-    justifyContent: setJustifyContent, alignItems: setAlignItems, gridCols: setGridCols, gridAutoRows: setGridAutoRows,
-    rowGap: setRowGap, colGap: setColGap, boxMinW: setBoxMinW, boxMinH: setBoxMinH, borderRadius: setBorderRadius,
-    borderWidth: setBorderWidth, borderStyle: setBorderStyle, borderColor: setBorderColor, showIndex: setShowIndex,
-    positionMode: setPositionMode, top: setTop, right: setRight, bottom: setBottom, left: setLeft, zIndex: setZIndex,
-    positionIndices: setPositionIndices, animName: setAnimName, animDuration: setAnimDuration, animDelay: setAnimDelay,
-    animTiming: setAnimTiming, animIteration: setAnimIteration, animInfinite: setAnimInfinite, animationIndices: setAnimationIndices,
+    display: setDisplay, items: setItems,
+    gap: setGap, flexDirection: setFlexDirection, flexWrap: setFlexWrap, justifyContent: setJustifyContent, alignItems: setAlignItems,
+    gridCols: setGridCols, gridAutoRows: setGridAutoRows, rowGap: setRowGap, colGap: setColGap,
+    boxMinW: setBoxMinW, boxMinH: setBoxMinH, borderRadius: setBorderRadius, borderWidth: setBorderWidth, borderStyle: setBorderStyle, borderColor: setBorderColor, showIndex: setShowIndex,
+    positionMode: setPositionMode, top: setTop, right: setRight, bottom: setBottom, left: setLeft, zIndex: setZIndex, positionIndices: setPositionIndices,
+    animName: setAnimName, animDuration: setAnimDuration, animDelay: setAnimDelay, animTiming: setAnimTiming, animIteration: setAnimIteration, animInfinite: setAnimInfinite, animationIndices: setAnimationIndices,
+    rotate: setRotate, scaleX: setScaleX, scaleY: setScaleY, translateX: setTranslateX, translateY: setTranslateY, skewX: setSkewX, skewY: setSkewY, transformOrigin: setTransformOrigin, transformIndices: setTransformIndices,
+    transitionProp: setTransitionProp, transitionDuration: setTransitionDuration, transitionTiming: setTransitionTiming, transitionDelay: setTransitionDelay,
+    blur: setBlur, brightness: setBrightness, contrast: setContrast, grayscale: setGrayscale, hueRotate: setHueRotate, invert: setInvert, saturate: setSaturate, sepia: setSepia, opacity: setOpacity, filterIndices: setFilterIndices,
+    containerOverflow: setContainerOverflow, boxOverflow: setBoxOverflow, cursor: setCursor,
+    fontSize: setFontSize, fontWeight: setFontWeight, textColor: setTextColor, textAlign: setTextAlign,
+    flexGrow: setFlexGrow, flexShrink: setFlexShrink, flexBasis: setFlexBasis, alignSelf: setAlignSelf, placeSelf: setPlaceSelf,
+    outlineWidth: setOutlineWidth, outlineStyle: setOutlineStyle, outlineColor: setOutlineColor, outlineOffset: setOutlineOffset,
   };
-  const getState = () => ({ display, items, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, showIndex, positionMode, top, right, bottom, left, zIndex, positionIndices, animName, animDuration, animDelay, animTiming, animIteration, animInfinite, animationIndices });
+  const getState = () => ({ display, items, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, showIndex, positionMode, top, right, bottom, left, zIndex, positionIndices, animName, animDuration, animDelay, animTiming, animIteration, animInfinite, animationIndices, rotate, scaleX, scaleY, translateX, translateY, skewX, skewY, transformOrigin, transformIndices, transitionProp, transitionDuration, transitionTiming, transitionDelay, blur, brightness, contrast, grayscale, hueRotate, invert, saturate, sepia, opacity, filterIndices, containerOverflow, boxOverflow, cursor, fontSize, fontWeight, textColor, textAlign, flexGrow, flexShrink, flexBasis, alignSelf, placeSelf, outlineWidth, outlineStyle, outlineColor, outlineOffset });
+
+  useEffect(() => {
+    try { const str = localStorage.getItem(STORAGE_KEY); if (str) { const s = JSON.parse(str); Object.entries(s).forEach(([k, v]) => { if (k in stateSetters) stateSetters[k](v); }); } } catch {}
+  }, []);
+  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getState())); } catch {} });
 
   const parseIndices = (s) => {
-    const trimmed = (s || '').trim();
-    if (!trimmed) return new Set();
-    const idxs = trimmed.split(',').map(x => parseInt(x.trim(), 10)).filter(n => Number.isFinite(n) && n >= 1 && n <= items);
-    return new Set(idxs);
+    const t = (s || '').trim(); if (!t) return new Set();
+    const arr = t.split(',').map(x => parseInt(x.trim(), 10)).filter(n => Number.isFinite(n) && n >= 1 && n <= items);
+    return new Set(arr);
   };
 
   const positionTargets = useMemo(() => parseIndices(positionIndices), [positionIndices, items]);
   const animationTargets = useMemo(() => parseIndices(animationIndices), [animationIndices, items]);
+  const transformTargets = useMemo(() => parseIndices(transformIndices), [transformIndices, items]);
+  const filterTargets = useMemo(() => parseIndices(filterIndices), [filterIndices, items]);
 
-  const needRelativeContainer = useMemo(() => positionMode === 'absolute' && (positionTargets.size === 0 || positionTargets.size > 0), [positionMode, positionTargets]);
+  const needRelativeContainer = useMemo(() => positionMode === 'absolute' && (positionTargets.size >= 0), [positionMode, positionTargets]);
 
   const containerStyle = useMemo(() => {
-    const s = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, minHeight: 220, padding: 12 };
+    const s = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, minHeight: 220, padding: 12, overflow: containerOverflow };
     if (needRelativeContainer) s.position = 'relative';
-    if (display === 'flex') {
-      Object.assign(s, { display: 'flex', gap: `${gap}px`, flexDirection, flexWrap, justifyContent, alignItems });
-    } else if (display === 'grid') {
-      Object.assign(s, { display: 'grid', gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`, gridAutoRows: `${gridAutoRows}px`, rowGap: `${rowGap}px`, columnGap: `${colGap}px` });
-    } else {
-      Object.assign(s, { display });
-    }
+    if (display === 'flex') Object.assign(s, { display: 'flex', gap: `${gap}px`, flexDirection, flexWrap, justifyContent, alignItems });
+    else if (display === 'grid') Object.assign(s, { display: 'grid', gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`, gridAutoRows: `${gridAutoRows}px`, rowGap: `${rowGap}px`, columnGap: `${colGap}px` });
+    else Object.assign(s, { display });
     return s;
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, needRelativeContainer]);
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, containerOverflow, needRelativeContainer]);
+
+  const transformStr = useMemo(() => {
+    const parts = [];
+    if (translateX) parts.push(`translateX(${translateX}px)`);
+    if (translateY) parts.push(`translateY(${translateY}px)`);
+    if (rotate) parts.push(`rotate(${rotate}deg)`);
+    if (skewX) parts.push(`skewX(${skewX}deg)`);
+    if (skewY) parts.push(`skewY(${skewY}deg)`);
+    if (scaleX !== 1) parts.push(`scaleX(${scaleX})`);
+    if (scaleY !== 1) parts.push(`scaleY(${scaleY})`);
+    return parts.join(' ');
+  }, [translateX, translateY, rotate, skewX, skewY, scaleX, scaleY]);
+
+  const filterStr = useMemo(() => {
+    const parts = [];
+    if (blur) parts.push(`blur(${blur}px)`);
+    if (brightness !== 100) parts.push(`brightness(${brightness}%)`);
+    if (contrast !== 100) parts.push(`contrast(${contrast}%)`);
+    if (grayscale) parts.push(`grayscale(${grayscale}%)`);
+    if (hueRotate) parts.push(`hue-rotate(${hueRotate}deg)`);
+    if (invert) parts.push(`invert(${invert}%)`);
+    if (saturate !== 100) parts.push(`saturate(${saturate}%)`);
+    if (sepia) parts.push(`sepia(${sepia}%)`);
+    return parts.join(' ');
+  }, [blur, brightness, contrast, grayscale, hueRotate, invert, saturate, sepia]);
+
+  const transitionStr = useMemo(() => `${transitionProp} ${transitionDuration}ms ${transitionTiming} ${transitionDelay}ms`, [transitionProp, transitionDuration, transitionTiming, transitionDelay]);
 
   const boxBaseStyle = useMemo(() => ({
-    minWidth: `${boxMinW}px`, minHeight: `${boxMinH}px`, borderRadius: `${borderRadius}px`, border: `${borderWidth}px ${borderStyle} ${borderColor}`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(180deg, #f9fafb, #f3f4f6)'
-  }), [boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor]);
+    minWidth: `${boxMinW}px`, minHeight: `${boxMinH}px`, borderRadius: `${borderRadius}px`, border: `${borderWidth}px ${borderStyle} ${borderColor}`,
+    display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(180deg, #f9fafb, #f3f4f6)',
+    overflow: boxOverflow, cursor, color: textColor, fontSize: `${fontSize}px`, fontWeight, textAlign,
+    outline: outlineWidth ? `${outlineWidth}px ${outlineStyle} ${outlineColor}` : undefined, outlineOffset: outlineOffset || undefined,
+  }), [boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, boxOverflow, cursor, textColor, fontSize, fontWeight, textAlign, outlineWidth, outlineStyle, outlineColor, outlineOffset]);
 
-  const animationString = useMemo(() => {
+  const animStr = useMemo(() => {
     if (animName === 'none') return '';
     const iter = animInfinite ? 'infinite' : Math.max(1, animIteration);
     return `${animName} ${animDuration}ms ${animTiming} ${animDelay}ms ${iter}`;
@@ -154,6 +230,7 @@ function App() {
       lines.push(`  display: ${display};`);
     }
     if (needRelativeContainer) lines.push(`  position: relative;`);
+    if (containerOverflow !== 'visible') lines.push(`  overflow: ${containerOverflow};`);
     lines.push(`}`);
 
     const keyframes = [];
@@ -163,8 +240,7 @@ function App() {
     if (animName === 'spin') keyframes.push(`@keyframes spin { to { transform: rotate(360deg); } }`);
     if (animName === 'bounce') keyframes.push(`@keyframes bounce { 0%, 100% { transform: translateY(-6%); animation-timing-function: cubic-bezier(0.8,0,1,1); } 50% { transform: translateY(0); animation-timing-function: cubic-bezier(0,0,0.2,1); } }`);
 
-    const animCss = () => `  animation: ${animName} ${animDuration}ms ${animTiming} ${animDelay}ms ${animInfinite ? 'infinite' : Math.max(1, animIteration)};`;
-
+    const perItem = [];
     const posCss = () => {
       const out = [];
       out.push(`  position: ${positionMode};`);
@@ -176,11 +252,21 @@ function App() {
       return out;
     };
 
-    const perItem = [];
-    const posTargets = Array.from(positionTargets);
-    const animTargets = Array.from(animationTargets);
+    const transCss = () => `  transition: ${transitionStr};`;
+    const transformCss = () => {
+      const out = [];
+      if (transformStr) out.push(`  transform: ${transformStr};`);
+      if (transformOrigin && transformOrigin !== 'center') out.push(`  transform-origin: ${transformOrigin};`);
+      return out;
+    };
+    const filterCss = () => {
+      const out = [];
+      if (filterStr) out.push(`  filter: ${filterStr};`);
+      if (opacity !== 100) out.push(`  opacity: ${opacity / 100};`);
+      return out;
+    };
 
-    const boxBase = [
+    const itemBox = [
       `.box {`,
       `  min-width: ${boxMinW}px;`,
       `  min-height: ${boxMinH}px;`,
@@ -190,23 +276,54 @@ function App() {
       `  align-items: center;`,
       `  justify-content: center;`,
       `  background: linear-gradient(180deg, #f9fafb, #f3f4f6);`,
-    ];
+      boxOverflow !== 'visible' ? `  overflow: ${boxOverflow};` : null,
+      cursor !== 'default' ? `  cursor: ${cursor};` : null,
+      `  color: ${textColor};`,
+      `  font-size: ${fontSize}px;`,
+      `  font-weight: ${fontWeight};`,
+      `  text-align: ${textAlign};`,
+      outlineWidth ? `  outline: ${outlineWidth}px ${outlineStyle} ${outlineColor};` : null,
+      outlineOffset ? `  outline-offset: ${outlineOffset}px;` : null,
+      display === 'flex' ? `  flex: ${flexGrow} ${flexShrink} ${flexBasis ? `${flexBasis}px` : '0'};` : null,
+      alignSelf !== 'auto' ? `  align-self: ${alignSelf};` : null,
+      display === 'grid' && placeSelf !== 'auto' ? `  place-self: ${placeSelf};` : null,
+      transCss(),
+    ].filter(Boolean);
+
+    const posTargets = Array.from(positionTargets);
+    const animTargets = Array.from(animationTargets);
+    const tfTargets = Array.from(transformTargets);
+    const flTargets = Array.from(filterTargets);
 
     if (positionMode !== 'static') {
-      if (posTargets.length === 0) boxBase.push(...posCss()); else posTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(...posCss()); perItem.push('}'); });
+      if (posTargets.length === 0) itemBox.push(...posCss());
+      else posTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(...posCss()); perItem.push('}'); });
     }
     if (animName !== 'none') {
-      if (animTargets.length === 0) boxBase.push(animCss()); else animTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(animCss()); perItem.push('}'); });
+      const animRule = `  animation: ${animStr};`;
+      if (animTargets.length === 0) itemBox.push(animRule);
+      else animTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(animRule); perItem.push('}'); });
     }
-    boxBase.push('}');
+    if (transformStr || transformOrigin) {
+      const tcss = transformCss();
+      if (tfTargets.length === 0) itemBox.push(...tcss);
+      else tfTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(...tcss); perItem.push('}'); });
+    }
+    if (filterStr || opacity !== 100) {
+      const fcss = filterCss();
+      if (flTargets.length === 0) itemBox.push(...fcss);
+      else flTargets.forEach(n => { perItem.push(`.playground > .box:nth-child(${n}) {`); perItem.push(...fcss); perItem.push('}'); });
+    }
+
+    itemBox.push('}');
 
     return [
       ...keyframes,
       ...lines,
-      ...boxBase,
+      ...itemBox,
       ...perItem,
     ].join('\n');
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, needRelativeContainer, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, positionMode, top, right, bottom, left, zIndex, positionTargets, animName, animDuration, animDelay, animTiming, animIteration, animInfinite, animationTargets]);
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, containerOverflow, needRelativeContainer, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, boxOverflow, cursor, textColor, fontSize, fontWeight, textAlign, outlineWidth, outlineStyle, outlineColor, outlineOffset, flexGrow, flexShrink, flexBasis, alignSelf, placeSelf, positionMode, top, right, bottom, left, zIndex, positionTargets, animName, animStr, animationTargets, transformStr, transformOrigin, transformTargets, filterStr, opacity, filterTargets, transitionStr]);
 
   const tailwindHtml = useMemo(() => {
     const cont = [];
@@ -214,12 +331,30 @@ function App() {
     else if (display === 'grid') cont.push('grid', `grid-cols-${gridCols}`, `[grid-auto-rows:${gridAutoRows}px]`, `gap-y-[${rowGap}px]`, `gap-x-[${colGap}px]`);
     else cont.push(`[display:${display}]`);
     if (needRelativeContainer) cont.push('relative');
+    if (containerOverflow !== 'visible') cont.push(`overflow-${containerOverflow}`);
 
-    const box = [`min-w-[${boxMinW}px]`, `min-h-[${boxMinH}px]`, `rounded-[${borderRadius}px]`, `border-[${borderWidth}px]`, borderStyle === 'dashed' ? 'border-dashed' : borderStyle === 'dotted' ? 'border-dotted' : borderStyle === 'double' ? 'border-double' : 'border-solid', `border-[${borderColor}]`, 'flex', 'items-center', 'justify-center', `bg-[linear-gradient(180deg,#f9fafb,#f3f4f6)]`];
+    const box = [
+      `min-w-[${boxMinW}px]`, `min-h-[${boxMinH}px]`, `rounded-[${borderRadius}px]`, `border-[${borderWidth}px]`, borderStyle === 'dashed' ? 'border-dashed' : borderStyle === 'dotted' ? 'border-dotted' : borderStyle === 'double' ? 'border-double' : 'border-solid', `border-[${borderColor}]`,
+      'flex', 'items-center', 'justify-center', `bg-[linear-gradient(180deg,#f9fafb,#f3f4f6)]`,
+      boxOverflow !== 'visible' ? `overflow-${boxOverflow}` : null,
+      cursor !== 'default' ? `[cursor:${cursor}]` : null,
+      `text-[${fontSize}px]`, `font-[${fontWeight}]`, textAlign === 'center' ? 'text-center' : textAlign === 'right' ? 'text-end' : 'text-start', `text-[${textColor}]`,
+      outlineWidth ? `[outline:${outlineWidth}px_${outlineStyle}_${outlineColor}]` : null,
+      outlineOffset ? `[outline-offset:${outlineOffset}px]` : null,
+      display === 'flex' ? (flexGrow === 0 && flexShrink === 1 && !flexBasis ? 'flex-none' : `[flex:${flexGrow}_${flexShrink}_${flexBasis ? `${flexBasis}px` : 0}]`) : null,
+      alignSelf !== 'auto' ? `self-${alignSelf}` : null,
+      display === 'grid' && placeSelf !== 'auto' ? `place-self-${placeSelf}` : null,
+      transitionStr ? `[transition:${transitionStr.replaceAll(' ', '_')}]` : null,
+    ].filter(Boolean);
+
+    const t = transformStr ? `[transform:${transformStr.replaceAll(' ', '_')}]` : null;
+    const to = transformOrigin && transformOrigin !== 'center' ? `[transform-origin:${transformOrigin.replaceAll(' ', '_')}]` : null;
+    const f = filterStr ? `[filter:${filterStr.replaceAll(' ', '_')}]` : null;
+    const o = opacity !== 100 ? `opacity-[${opacity}%]` : null;
 
     const boxes = Array.from({ length: items }).map((_, i) => {
-      const cls = [...box];
       const idx = i + 1;
+      const cls = [...box];
       const posApplies = positionMode !== 'static' && (positionTargets.size === 0 || positionTargets.has(idx));
       if (posApplies) {
         cls.push(positionMode);
@@ -234,19 +369,17 @@ function App() {
         if (['spin', 'pulse', 'bounce'].includes(animName)) cls.push(`animate-${animName}`);
         else cls.push(`[animation:${animName}_${animDuration}ms_${animTiming}_${animDelay}ms_${animInfinite ? 'infinite' : Math.max(1, animIteration)}]`);
       }
+      const tfApplies = !transformStr || transformTargets.size === 0 || transformTargets.has(idx);
+      if (t && tfApplies) cls.push(t);
+      if (to && tfApplies) cls.push(to);
+      const flApplies = (!filterStr && opacity === 100) || filterTargets.size === 0 || filterTargets.has(idx);
+      if (f && flApplies) cls.push(f);
+      if (o && flApplies) cls.push(o);
       return `  <div class="box ${cls.join(' ')}">${showIndex ? `Box ${idx}` : ''}</div>`;
     }).join('\n');
 
     return `<div class="playground ${cont.join(' ')}">\n${boxes}\n</div>`;
-  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, needRelativeContainer, items, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, showIndex, positionMode, positionTargets, top, right, bottom, left, zIndex, animName, animationTargets, animDuration, animTiming, animDelay, animIteration, animInfinite]);
-
-  const exportToCodePen = () => {
-    const data = { title: 'Css‑Labs', html: htmlCode, css: cssCode, editors: '110', layout: 'left' };
-    const f = document.createElement('form');
-    f.method = 'POST'; f.action = 'https://codepen.io/pen/define'; f.target = '_blank';
-    const i = document.createElement('input'); i.type = 'hidden'; i.name = 'data'; i.value = JSON.stringify(data);
-    f.appendChild(i); document.body.appendChild(f); f.submit(); document.body.removeChild(f);
-  };
+  }, [display, gap, flexDirection, flexWrap, justifyContent, alignItems, gridCols, gridAutoRows, rowGap, colGap, needRelativeContainer, containerOverflow, items, boxMinW, boxMinH, borderRadius, borderWidth, borderStyle, borderColor, boxOverflow, cursor, textColor, fontSize, fontWeight, textAlign, outlineWidth, outlineStyle, outlineColor, outlineOffset, flexGrow, flexShrink, flexBasis, alignSelf, placeSelf, transitionStr, transformStr, transformOrigin, filterStr, opacity, positionMode, positionTargets, top, right, bottom, left, zIndex, animName, animationTargets, animDuration, animTiming, animDelay, animIteration, animInfinite, transformTargets, filterTargets]);
 
   const CodePanel = ({ title, code }) => (
     <div className="rounded-3 border border-secondary-subtle bg-dark-subtle overflow-hidden">
@@ -276,7 +409,7 @@ function App() {
               </div>
             </div>
             <div className="d-flex gap-2">
-              <button className="btn btn-primary" onClick={exportToCodePen}>Export to CodePen</button>
+              <button className="btn btn-primary" onClick={() => { const data = { title: 'Css‑Labs', html: htmlCode, css: cssCode, editors: '110', layout: 'left' }; const f = document.createElement('form'); f.method = 'POST'; f.action = 'https://codepen.io/pen/define'; f.target = '_blank'; const i = document.createElement('input'); i.type = 'hidden'; i.name = 'data'; i.value = JSON.stringify(data); f.appendChild(i); document.body.appendChild(f); f.submit(); document.body.removeChild(f); }}>Export to CodePen</button>
             </div>
           </div>
         </header>
@@ -296,6 +429,7 @@ function App() {
                 {Array.from({ length: items }).map((_, i) => {
                   const idx = i + 1;
                   const style = { ...boxBaseStyle };
+                  // Position
                   const posApplies = positionMode !== 'static' && (positionTargets.size === 0 || positionTargets.has(idx));
                   if (posApplies) {
                     style.position = positionMode;
@@ -305,8 +439,27 @@ function App() {
                     if (left) style.left = `${left}px`;
                     style.zIndex = zIndex;
                   }
+                  // Animation
                   const animApplies = animName !== 'none' && (animationTargets.size === 0 || animationTargets.has(idx));
-                  if (animApplies) style.animation = animationString;
+                  if (animApplies) style.animation = animStr;
+                  // Transform
+                  const tfApplies = !transformStr || transformTargets.size === 0 || transformTargets.has(idx);
+                  if (tfApplies) {
+                    if (transformStr) style.transform = transformStr;
+                    if (transformOrigin && transformOrigin !== 'center') style.transformOrigin = transformOrigin;
+                  }
+                  // Filter / opacity
+                  const flApplies = (!filterStr && opacity === 100) || filterTargets.size === 0 || filterTargets.has(idx);
+                  if (flApplies) {
+                    if (filterStr) style.filter = filterStr;
+                    if (opacity !== 100) style.opacity = opacity / 100;
+                  }
+                  // Transition
+                  style.transition = transitionStr;
+                  // Flex/Grid item
+                  if (display === 'flex') style.flex = `${flexGrow} ${flexShrink} ${flexBasis ? `${flexBasis}px` : 0}`;
+                  if (alignSelf !== 'auto') style.alignSelf = alignSelf;
+                  if (display === 'grid' && placeSelf !== 'auto') style.placeSelf = placeSelf;
 
                   return <div key={i} style={style}>{showIndex ? `Box ${idx}` : ''}</div>;
                 })}
@@ -326,9 +479,7 @@ function App() {
             <Section title="Quick Controls">
               <div className="row g-2">
                 <div className="col-12">
-                  <Labeled label="Items">
-                    <input type="range" className="form-range" min={1} max={24} value={items} onChange={(e)=>setItems(parseInt(e.target.value))} />
-                  </Labeled>
+                  <Labeled label="Items"><input type="range" className="form-range" min={1} max={24} value={items} onChange={(e)=>setItems(parseInt(e.target.value))} /></Labeled>
                 </div>
                 {display === 'grid' ? (
                   <>
@@ -341,15 +492,6 @@ function App() {
                   <div className="col-12"><Labeled label="Gap (px)"><input type="number" className="form-control" min={0} max={64} step={2} value={gap} onChange={(e)=>setGap(parseInt(e.target.value||0))} /></Labeled></div>
                 )}
 
-                {display === 'flex' && (
-                  <>
-                    <div className="col-6"><Labeled label="flex-direction"><select className="form-select" value={flexDirection} onChange={(e)=>setFlexDirection(e.target.value)}><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></Labeled></div>
-                    <div className="col-6"><Labeled label="flex-wrap"><select className="form-select" value={flexWrap} onChange={(e)=>setFlexWrap(e.target.value)}><option>nowrap</option><option>wrap</option><option>wrap-reverse</option></select></Labeled></div>
-                    <div className="col-6"><Labeled label="justify-content"><select className="form-select" value={justifyContent} onChange={(e)=>setJustifyContent(e.target.value)}><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></Labeled></div>
-                    <div className="col-6"><Labeled label="align-items"><select className="form-select" value={alignItems} onChange={(e)=>setAlignItems(e.target.value)}><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option><option>baseline</option></select></Labeled></div>
-                  </>
-                )}
-
                 <div className="col-6"><Labeled label="Box min-width (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinW} onChange={(e)=>setBoxMinW(parseInt(e.target.value||80))} /></Labeled></div>
                 <div className="col-6"><Labeled label="Box min-height (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinH} onChange={(e)=>setBoxMinH(parseInt(e.target.value||80))} /></Labeled></div>
 
@@ -357,8 +499,6 @@ function App() {
                 <div className="col-4"><Labeled label="Border width (px)"><input type="number" className="form-control" min={0} max={16} value={borderWidth} onChange={(e)=>setBorderWidth(parseInt(e.target.value||0))} /></Labeled></div>
                 <div className="col-4"><Labeled label="Border style"><select className="form-select" value={borderStyle} onChange={(e)=>setBorderStyle(e.target.value)}><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select></Labeled></div>
                 <div className="col-4"><Labeled label="Border color"><input type="color" className="form-control form-control-color" value={borderColor} onChange={(e)=>setBorderColor(e.target.value)} /></Labeled></div>
-
-                <div className="col-12"><Labeled label="Show box index"><div className="form-check form-switch"><input className="form-check-input" type="checkbox" checked={showIndex} onChange={(e)=>setShowIndex(e.target.checked)} /></div></Labeled></div>
 
                 <div className="col-12"><hr className="my-2" /></div>
                 <div className="col-12"><h6 className="fw-bold small text-secondary">Position</h6></div>
@@ -379,6 +519,57 @@ function App() {
                 <div className="col-4"><Labeled label="iterations"><input type="number" className="form-control" min={1} max={50} step={1} value={animIteration} onChange={(e)=>setAnimIteration(parseInt(e.target.value||1))} /></Labeled></div>
                 <div className="col-12"><Labeled label="infinite"><div className="form-check form-switch"><input className="form-check-input" type="checkbox" checked={animInfinite} onChange={(e)=>setAnimInfinite(e.target.checked)} /></div></Labeled></div>
                 <div className="col-12"><Labeled label="Apply to indices (e.g. 2,4)"><input type="text" className="form-control" value={animationIndices} onChange={(e)=>setAnimationIndices(e.target.value)} /></Labeled></div>
+
+                <div className="col-12"><hr className="my-2" /></div>
+                <div className="col-12"><h6 className="fw-bold small text-secondary">Transform</h6></div>
+                <div className="col-6"><Labeled label="rotate (deg)"><input type="number" className="form-control" value={rotate} onChange={(e)=>setRotate(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-6"><Labeled label="origin"><select className="form-select" value={transformOrigin} onChange={(e)=>setTransformOrigin(e.target.value)}><option>center</option><option>top left</option><option>top</option><option>top right</option><option>left</option><option>right</option><option>bottom left</option><option>bottom</option><option>bottom right</option></select></Labeled></div>
+                <div className="col-4"><Labeled label="scaleX"><input type="number" className="form-control" step={0.1} value={scaleX} onChange={(e)=>setScaleX(parseFloat(e.target.value||1))} /></Labeled></div>
+                <div className="col-4"><Labeled label="scaleY"><input type="number" className="form-control" step={0.1} value={scaleY} onChange={(e)=>setScaleY(parseFloat(e.target.value||1))} /></Labeled></div>
+                <div className="col-4"><Labeled label="translateX (px)"><input type="number" className="form-control" value={translateX} onChange={(e)=>setTranslateX(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="translateY (px)"><input type="number" className="form-control" value={translateY} onChange={(e)=>setTranslateY(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="skewX (deg)"><input type="number" className="form-control" value={skewX} onChange={(e)=>setSkewX(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="skewY (deg)"><input type="number" className="form-control" value={skewY} onChange={(e)=>setSkewY(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-12"><Labeled label="Apply to indices (e.g. 1,2)"><input type="text" className="form-control" value={transformIndices} onChange={(e)=>setTransformIndices(e.target.value)} /></Labeled></div>
+                <div className="col-12"><Labeled label="transition"><div className="row g-2"><div className="col-6"><select className="form-select" value={transitionProp} onChange={(e)=>setTransitionProp(e.target.value)}><option>transform</option><option>all</option><option>opacity</option><option>filter</option><option>background-color</option><option>color</option><option>border-radius</option></select></div><div className="col-6"><select className="form-select" value={transitionTiming} onChange={(e)=>setTransitionTiming(e.target.value)}><option>ease</option><option>linear</option><option>ease-in</option><option>ease-out</option><option>ease-in-out</option></select></div><div className="col-6"><input type="number" className="form-control" min={0} step={50} value={transitionDuration} onChange={(e)=>setTransitionDuration(parseInt(e.target.value||0))} /></div><div className="col-6"><input type="number" className="form-control" min={0} step={50} value={transitionDelay} onChange={(e)=>setTransitionDelay(parseInt(e.target.value||0))} /></div></div></Labeled></div>
+
+                <div className="col-12"><hr className="my-2" /></div>
+                <div className="col-12"><h6 className="fw-bold small text-secondary">Filter & Opacity</h6></div>
+                <div className="col-4"><Labeled label="blur (px)"><input type="number" className="form-control" min={0} value={blur} onChange={(e)=>setBlur(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="brightness (%)"><input type="number" className="form-control" min={0} value={brightness} onChange={(e)=>setBrightness(parseInt(e.target.value||100))} /></Labeled></div>
+                <div className="col-4"><Labeled label="contrast (%)"><input type="number" className="form-control" min={0} value={contrast} onChange={(e)=>setContrast(parseInt(e.target.value||100))} /></Labeled></div>
+                <div className="col-4"><Labeled label="grayscale (%)"><input type="number" className="form-control" min={0} max={100} value={grayscale} onChange={(e)=>setGrayscale(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="hue-rotate (deg)"><input type="number" className="form-control" value={hueRotate} onChange={(e)=>setHueRotate(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="invert (%)"><input type="number" className="form-control" min={0} max={100} value={invert} onChange={(e)=>setInvert(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="saturate (%)"><input type="number" className="form-control" min={0} value={saturate} onChange={(e)=>setSaturate(parseInt(e.target.value||100))} /></Labeled></div>
+                <div className="col-4"><Labeled label="sepia (%)"><input type="number" className="form-control" min={0} max={100} value={sepia} onChange={(e)=>setSepia(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="opacity (%)"><input type="number" className="form-control" min={0} max={100} value={opacity} onChange={(e)=>setOpacity(parseInt(e.target.value||100))} /></Labeled></div>
+                <div className="col-12"><Labeled label="Apply to indices (e.g. 1,2)"><input type="text" className="form-control" value={filterIndices} onChange={(e)=>setFilterIndices(e.target.value)} /></Labeled></div>
+
+                <div className="col-12"><hr className="my-2" /></div>
+                <div className="col-12"><h6 className="fw-bold small text-secondary">Overflow, Cursor, Typography</h6></div>
+                <div className="col-6"><Labeled label="container overflow"><select className="form-select" value={containerOverflow} onChange={(e)=>setContainerOverflow(e.target.value)}><option>visible</option><option>hidden</option><option>auto</option><option>scroll</option></select></Labeled></div>
+                <div className="col-6"><Labeled label="box overflow"><select className="form-select" value={boxOverflow} onChange={(e)=>setBoxOverflow(e.target.value)}><option>visible</option><option>hidden</option><option>auto</option><option>scroll</option></select></Labeled></div>
+                <div className="col-6"><Labeled label="cursor"><select className="form-select" value={cursor} onChange={(e)=>setCursor(e.target.value)}><option>default</option><option>pointer</option><option>move</option><option>crosshair</option><option>not-allowed</option><option>grab</option></select></Labeled></div>
+                <div className="col-6"><Labeled label="text color"><input type="color" className="form-control form-control-color" value={textColor} onChange={(e)=>setTextColor(e.target.value)} /></Labeled></div>
+                <div className="col-6"><Labeled label="font size (px)"><input type="number" className="form-control" min={8} max={48} value={fontSize} onChange={(e)=>setFontSize(parseInt(e.target.value||14))} /></Labeled></div>
+                <div className="col-6"><Labeled label="font weight"><select className="form-select" value={fontWeight} onChange={(e)=>setFontWeight(parseInt(e.target.value||600))}><option value={400}>400</option><option value={500}>500</option><option value={600}>600</option><option value={700}>700</option><option value={800}>800</option></select></Labeled></div>
+                <div className="col-6"><Labeled label="text align"><select className="form-select" value={textAlign} onChange={(e)=>setTextAlign(e.target.value)}><option>left</option><option>center</option><option>right</option></select></Labeled></div>
+
+                <div className="col-12"><hr className="my-2" /></div>
+                <div className="col-12"><h6 className="fw-bold small text-secondary">Flex/Grid item</h6></div>
+                <div className="col-4"><Labeled label="flex-grow"><input type="number" className="form-control" min={0} max={10} value={flexGrow} onChange={(e)=>setFlexGrow(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-4"><Labeled label="flex-shrink"><input type="number" className="form-control" min={0} max={10} value={flexShrink} onChange={(e)=>setFlexShrink(parseInt(e.target.value||1))} /></Labeled></div>
+                <div className="col-4"><Labeled label="flex-basis (px)"><input type="number" className="form-control" min={0} max={600} step={10} value={flexBasis} onChange={(e)=>setFlexBasis(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-6"><Labeled label="align-self"><select className="form-select" value={alignSelf} onChange={(e)=>setAlignSelf(e.target.value)}><option>auto</option><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option></select></Labeled></div>
+                <div className="col-6"><Labeled label="place-self (grid)"><select className="form-select" value={placeSelf} onChange={(e)=>setPlaceSelf(e.target.value)}><option>auto</option><option>stretch</option><option>start</option><option>center</option><option>end</option></select></Labeled></div>
+
+                <div className="col-12"><hr className="my-2" /></div>
+                <div className="col-12"><h6 className="fw-bold small text-secondary">Outline</h6></div>
+                <div className="col-3"><Labeled label="width (px)"><input type="number" className="form-control" min={0} max={20} value={outlineWidth} onChange={(e)=>setOutlineWidth(parseInt(e.target.value||0))} /></Labeled></div>
+                <div className="col-3"><Labeled label="style"><select className="form-select" value={outlineStyle} onChange={(e)=>setOutlineStyle(e.target.value)}><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select></Labeled></div>
+                <div className="col-3"><Labeled label="color"><input type="color" className="form-control form-control-color" value={outlineColor} onChange={(e)=>setOutlineColor(e.target.value)} /></Labeled></div>
+                <div className="col-3"><Labeled label="offset (px)"><input type="number" className="form-control" min={0} max={20} value={outlineOffset} onChange={(e)=>setOutlineOffset(parseInt(e.target.value||0))} /></Labeled></div>
               </div>
             </Section>
           </div>
