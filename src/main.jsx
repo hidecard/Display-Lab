@@ -527,6 +527,43 @@ function App() {
                 <div className="col-12"><CodePanel title="Tailwind HTML" code={tailwindHtml} /></div>
               </div>
             </Section>
+
+            <Section title="Learn CSS (Quick Guide)">
+              <div className="accordion" id="learnCSS">
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc1"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc1c">Display modes</button></h2>
+                  <div id="lc1c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">flex lays items on a main axis (row/column). grid creates rows/columns. block/inline(-block) follow normal flow.</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc2"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc2c">Flex alignment</button></h2>
+                  <div id="lc2c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">justify-content aligns along the main axis; align-items along the cross axis. flex-wrap can create multiple lines; then align-content aligns the lines.</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc3"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc3c">Gap</button></h2>
+                  <div id="lc3c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">gap adds spacing between items for both flex and grid (row-gap/column-gap for grid).</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc4"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc4c">Grid basics</button></h2>
+                  <div id="lc4c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">grid-template-columns defines tracks; grid-auto-rows sets implicit row size. place-self aligns a single grid item.</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc5"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc5c">Position</button></h2>
+                  <div id="lc5c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">relative offsets from its normal spot; absolute positions inside the nearest positioned ancestor; fixed pins to the viewport; sticky toggles between flow and fixed when crossing a threshold.</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc6"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc6c">Transform vs Transition vs Animation</button></h2>
+                  <div id="lc6c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">transform changes geometry (scale/rotate/translate/skew). transition animates a property when it changes. animation runs keyframes over time, can loop.</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc7"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc7c">Filters & Opacity</button></h2>
+                  <div id="lc7c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">filter applies visual effects (blur, brightness, etc.). opacity controls transparency (also affects children).</div></div>
+                </div>
+                <div className="accordion-item">
+                  <h2 className="accordion-header" id="lc8"><button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lc8c">Border vs Outline</button></h2>
+                  <div id="lc8c" className="accordion-collapse collapse" data-bs-parent="#learnCSS"><div className="accordion-body small text-secondary">border affects layout and can have radius; outline does not take space and doesn’t curve with border-radius.</div></div>
+                </div>
+              </div>
+            </Section>
           </div>
 
           <div className={`col-xl-4 ${showControls ? '' : 'd-none d-xl-block'}`}>
