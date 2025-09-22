@@ -219,6 +219,24 @@ function App() {
     return `${animName} ${animDuration}ms ${animTiming} ${animDelay}ms ${iter}`;
   }, [animName, animDuration, animTiming, animDelay, animIteration, animInfinite]);
 
+  const copy = async (text) => { try { await navigator.clipboard.writeText(text); } catch {} };
+  const download = (filename, content, type = 'text/plain') => { const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); };
+  const resetAll = () => {
+    setDisplay('flex'); setItems(3);
+    setGap(12); setFlexDirection('row'); setFlexWrap('nowrap'); setJustifyContent('flex-start'); setAlignItems('stretch');
+    setGridCols(3); setGridAutoRows(120); setRowGap(12); setColGap(12);
+    setBoxMinW(80); setBoxMinH(80); setBorderRadius(12); setBorderWidth(1); setBorderStyle('solid'); setBorderColor('#e5e7eb'); setShowIndex(true);
+    setPositionMode('static'); setTop(0); setRight(0); setBottom(0); setLeft(0); setZIndex(1); setPositionIndices('');
+    setAnimName('none'); setAnimDuration(800); setAnimDelay(0); setAnimTiming('ease'); setAnimIteration(1); setAnimInfinite(false); setAnimationIndices('');
+    setRotate(0); setScaleX(1); setScaleY(1); setTranslateX(0); setTranslateY(0); setSkewX(0); setSkewY(0); setTransformOrigin('center'); setTransformIndices('');
+    setTransitionProp('transform'); setTransitionDuration(300); setTransitionTiming('ease'); setTransitionDelay(0);
+    setBlur(0); setBrightness(100); setContrast(100); setGrayscale(0); setHueRotate(0); setInvert(0); setSaturate(100); setSepia(0); setOpacity(100); setFilterIndices('');
+    setContainerOverflow('visible'); setBoxOverflow('visible'); setCursor('default');
+    setFontSize(14); setFontWeight(600); setTextColor('#334155'); setTextAlign('center');
+    setFlexGrow(0); setFlexShrink(1); setFlexBasis(0); setAlignSelf('auto'); setPlaceSelf('auto');
+    setOutlineWidth(0); setOutlineStyle('solid'); setOutlineColor('#94a3b8'); setOutlineOffset(0);
+  };
+
   const htmlCode = useMemo(() => {
     const boxes = Array.from({ length: items }).map((_, i) => `  <div class="box">${showIndex ? `Box ${i + 1}` : ''}</div>`).join('\n');
     return `<div class="playground">\n${boxes}\n</div>`;
@@ -413,11 +431,14 @@ function App() {
               </div>
             </div>
             <div className="d-flex flex-wrap gap-2 align-items-center">
-              <button type="button" className="btn btn-outline-secondary d-xl-none" onClick={() => setShowControls(v => !v)}>{showControls ? 'Hide Controls' : 'Show Controls'}</button>
+              <button type="button" className="btn btn-outline-secondary btn-sm d-xl-none" onClick={() => setShowControls(v => !v)}>{showControls ? 'Hide Controls' : 'Show Controls'}</button>
               <div className="btn-group" role="group" aria-label="Mode">
                 <button type="button" className={`btn btn-sm ${beginner ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setBeginner(true)}>Beginner</button>
                 <button type="button" className={`btn btn-sm ${!beginner ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setBeginner(false)}>Advanced</button>
               </div>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={resetAll}>Reset</button>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => download('playground.html', htmlCode, 'text/html')}>Download HTML</button>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => download('styles.css', cssCode, 'text/css')}>Download CSS</button>
               <button className="btn btn-primary" onClick={() => { const data = { title: 'Css‑Labs', html: htmlCode, css: cssCode, editors: '110', layout: 'left' }; const f = document.createElement('form'); f.method = 'POST'; f.action = 'https://codepen.io/pen/define'; f.target = '_blank'; const i = document.createElement('input'); i.type = 'hidden'; i.name = 'data'; i.value = JSON.stringify(data); f.appendChild(i); document.body.appendChild(f); f.submit(); document.body.removeChild(f); }}>Export to CodePen</button>
             </div>
           </div>
@@ -436,7 +457,7 @@ function App() {
               </div>
               {beginner && (
                 <div className="alert alert-info small mb-3" role="note">
-                  စတင်လေ့လာသူအတွက် အကြံပြုချက် — Items, Display ကို ပြောင်းကြည့်ပြီး Grid အတွက် Columns/Row height ကို စမ်းပါ။ Box ထဲက Border radius ကို လှည့်ကြည့်ပြီး ပုံစံကို နားလည်ပါ။
+                  Tip — Change Items and Display. For Grid, try Columns and Row height. Adjust Border radius to see corner changes.
                 </div>
               )}
               <div style={containerStyle}>
@@ -509,7 +530,7 @@ function App() {
                 <div className="col-6"><Labeled label="Box min-width (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinW} onChange={(e)=>setBoxMinW(parseInt(e.target.value||80))} /></Labeled></div>
                 <div className="col-6"><Labeled label="Box min-height (px)"><input type="number" className="form-control" min={20} max={300} step={10} value={boxMinH} onChange={(e)=>setBoxMinH(parseInt(e.target.value||80))} /></Labeled></div>
 
-                <div className="col-12"><Labeled label="Border radius (px)" hint="Box အနားထောင့်ကို ပြောင်းရန်"><input type="range" className="form-range" min={0} max={32} value={borderRadius} onChange={(e)=>setBorderRadius(parseInt(e.target.value))} /></Labeled></div>
+                <div className="col-12"><Labeled label="Border radius (px)" hint="Adjust box corner roundness"><input type="range" className="form-range" min={0} max={32} value={borderRadius} onChange={(e)=>setBorderRadius(parseInt(e.target.value))} /></Labeled></div>
                 <div className="col-12"><Labeled label="Show box index"><div className="form-check form-switch"><input className="form-check-input" type="checkbox" checked={showIndex} onChange={(e)=>setShowIndex(e.target.checked)} /></div></Labeled></div>
                 <div className="col-4"><Labeled label="Border width (px)"><input type="number" className="form-control" min={0} max={16} value={borderWidth} onChange={(e)=>setBorderWidth(parseInt(e.target.value||0))} /></Labeled></div>
                 <div className="col-4"><Labeled label="Border style"><select className="form-select" value={borderStyle} onChange={(e)=>setBorderStyle(e.target.value)}><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select></Labeled></div>
